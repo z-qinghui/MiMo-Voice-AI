@@ -1,0 +1,104 @@
+#!/bin/bash
+# start — 依次启动 Redis、LiveKit Server、Token Server、Voice Agent
+set -e
+
+cd "$(dirname "$0")"
+
+TOOLS_DIR="/home/xiaoming.zhou/myproject/AICC BYOA/tools"
+PYTHON=".venv/bin/python"
+PID_DIR="/tmp/mimo_pids"
+mkdir -p "$PID_DIR"
+
+# 颜色
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[0;33m'
+NC='\033[0m'
+
+ok()   { echo -e "  ${GREEN}✔${NC} $1"; }
+fail() { echo -e "  ${RED}✘${NC} $1"; }
+info() { echo -e "  ${YELLOW}●${NC} $1"; }
+
+# 检查端口是否已被占用
+port_in_use() {
+    ss -tlnp 2>/dev/null | grep -q ":$1 "
+}
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  LiveKit + MiMo 本地服务启动"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+# 1. Redis
+info "启动 Redis..."
+if port_in_use 6379; then
+    ok "Redis 已在运行 (端口 6379)"
+else
+    "$TOOLS_DIR/redis-server" --daemonize yes --pidfile "$PID_DIR/redis.pid" --logfile /tmp/mimo_redis.log
+    sleep 1
+    if port_in_use 6379; then
+        ok "Redis 已启动 (PID: $(cat "$PID_DIR/redis.pid" 2>/dev/null))"
+    else
+        fail "Redis 启动失败，查看 /tmp/mimo_redis.log"
+        exit 1
+    fi
+fi
+
+# 2. LiveKit Server
+info "启动 LiveKit Server..."
+if port_in_use 7880; then
+    ok "LiveKit Server 已在运行 (端口 7880)"
+else
+    nohup "$TOOLS_DIR/livekit-server" --dev --config livekit.yaml --node-ip=127.0.0.1 \
+        > /tmp/mimo_livekit.log 2>&1 &
+    echo $! > "$PID_DIR/livekit.pid"
+    sleep 2
+    if port_in_use 7880; then
+        ok "LiveKit Server 已启动 (PID: $(cat "$PID_DIR/livekit.pid" 2>/dev/null))"
+    else
+        fail "LiveKit Server 启动失败，查看 /tmp/mimo_livekit.log"
+        exit 1
+    fi
+fi
+
+# 3. Token Server
+info "启动 Token Server..."
+if port_in_use 3001; then
+    ok "Token Server 已在运行 (端口 3001)"
+else
+    nohup $PYTHON src/token_server.py > /tmp/mimo_token_server.log 2>&1 &
+    echo $! > "$PID_DIR/token_server.pid"
+    sleep 2
+    if port_in_use 3001; then
+        ok "Token Server 已启动 (PID: $(cat "$PID_DIR/token_server.pid" 2>/dev/null))"
+    else
+        fail "Token Server 启动失败，查看 /tmp/mimo_token_server.log"
+        exit 1
+    fi
+fi
+
+# 4. Voice Agent
+info "启动 Voice Agent..."
+if pgrep -f "python.*src\.agent" > /dev/null 2>&1; then
+    ok "Voice Agent 已在运行"
+else
+    nohup bash scripts/run_agent.sh > /tmp/mimo_agent_stdout.log 2>&1 &
+    echo $! > "$PID_DIR/agent.pid"
+    sleep 5
+    if pgrep -f "python.*src\.agent" > /dev/null 2>&1; then
+        ok "Voice Agent 已启动"
+    else
+        fail "Voice Agent 启动失败，查看 /tmp/agent.log"
+        exit 1
+    fi
+fi
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  所有服务已启动 ✓"
+echo ""
+echo "  浏览器打开: http://localhost:3001"
+echo "  停止服务:   ./stop"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""

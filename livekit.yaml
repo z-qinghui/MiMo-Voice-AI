@@ -1,0 +1,14 @@
+# LiveKit Server configuration for local development
+# --dev mode auto-generates API key/secret if not provided
+port: 7880
+redis:
+  address: localhost:6379
+rtc:
+  port_range_start: 50000
+  port_range_end: 50050
+  use_external_ip: false
+  enable_loopback_candidate: true
+keys:
+  devkey: secretsecretsecretsecret1234
+logging:
+  level: debug

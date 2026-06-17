@@ -1,0 +1,27 @@
+# Environment (contains secrets)
+.env
+
+# Redis
+dump.rdb
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+
+# Docker
+docker-data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

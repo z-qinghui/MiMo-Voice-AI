@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>MiMo Voice AI — 音视频智能对话</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       MiMo Voice AI — Warm Minimalism Design System
+       ============================================================ */
+    :root {
+      /* Core palette — warm dark theme */
+      --bg-base: #121214;
+      --bg-raised: #1a1a1e;
+      --bg-card: rgba(28, 28, 32, 0.75);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(255, 123, 92, 0.4);
+
+      /* Accent — warm coral */
+      --accent: #ff7b5c;
+      --accent-soft: rgba(255, 123, 92, 0.12);
+      --accent-glow: rgba(255, 123, 92, 0.3);
+      --accent-gradient: linear-gradient(135deg, #ff7b5c 0%, #ffb088 100%);
+
+      /* Semantic */
+      --success: #5cdb9e;
+      --success-soft: rgba(92, 219, 158, 0.12);
+      --danger: #ff5e5b;
+      --danger-soft: rgba(255, 94, 91, 0.12);
+      --warning: #f0c050;
+
+      /* Text */
+      --text-primary: #f0ede8;
+      --text-secondary: #98968e;
+      --text-dim: #686660;
+
+      /* Radii */
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+
+      /* Shadows */
+      --shadow-card: 0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3);
+      --shadow-glow: 0 0 20px var(--accent-glow);
+
+      /* Transitions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      /* Subtle ambient background */
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,123,92,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255,176,136,0.04) 0%, transparent 70%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      padding: 32px 20px;
+    }
+
+    /* ---- Entrance animation ---- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes breathe {
+      0%, 100% { box-shadow: 0 0 8px var(--accent-glow); }
+      50%      { box-shadow: 0 0 24px var(--accent-glow), 0 0 48px rgba(255,123,92,0.15); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .anim-fade-up {
+      animation: fadeUp 0.6s var(--ease-out) both;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeUp 0.5s var(--ease-out) both;
+    }
+    .header .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      background: var(--accent-gradient);
+      margin-bottom: 16px;
+      font-size: 24px;
+      box-shadow: 0 8px 32px rgba(255,123,92,0.2);
+    }
+    .header h1 {
+      font-size: 28px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .header .subtitle {
+      font-size: 14px; color: var(--text-secondary); font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.3s var(--ease-out);
+    }
+    .card:hover {
+      border-color: rgba(255,255,255,0.12);
+    }
+    .card-header {
+      font-size: 15px; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 18px; letter-spacing: -0.01em;
+    }
+    /* Stagger card entrance */
+    .card:nth-child(1) { animation: fadeUp 0.5s 0.05s var(--ease-out) both; }
+    .card:nth-child(2) { animation: fadeUp 0.5s 0.1s var(--ease-out) both; }
+    .card:nth-child(3) { animation: fadeUp 0.5s 0.15s var(--ease-out) both; }
+    .card:nth-child(4) { animation: fadeUp 0.5s 0.2s var(--ease-out) both; }
+
+    /* ---- Form ---- */
+    .form-row {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    }
+    .input {
+      flex: 1; min-width: 120px;
+      padding: 11px 16px;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.03);
+      color: var(--text-primary);
+      font-size: 14px; font-family: inherit; outline: none;
+      transition: all 0.25s var(--ease-out);
+    }
+    .input::placeholder { color: var(--text-dim); }
+    .input:focus {
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+      padding: 11px 22px; border: none; border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: all 0.25s var(--ease-out);
+      white-space: nowrap; letter-spacing: 0.01em;
+      position: relative; overflow: hidden;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(255,123,92,0.25);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 24px rgba(255,123,92,0.35);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4; cursor: not-allowed; transform: none;
+      box-shadow: none;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(255,94,91,0.25);
+      color: var(--danger);
+    }
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* ---- Toggle Switch ---- */
+    .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.1); border-radius: 24px;
+      transition: all 0.3s var(--ease-out);
+      border: 1px solid var(--border-subtle);
+    }
+    .toggle-slider:before {
+      position: absolute; content: "";
+      height: 18px; width: 18px; left: 2px; bottom: 2px;
+      background: #fff; border-radius: 50%;
+      transition: all 0.3s var(--ease-spring);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .toggle-slider {
+      background: var(--accent-gradient);
+      border-color: transparent;
+    }
+    input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* ---- Status Bar ---- */
+    .status-bar {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 14px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--text-dim);
+      transition: all 0.4s var(--ease-out);
+    }
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(92,219,158,0.5);
+    }
+    .status-dot.connecting {
+      background: var(--warning);
+      animation: breathe 1.5s infinite;
+    }
+    .status-dot.disconnected {
+      background: var(--danger);
+    }
+    .status-sep {
+      color: var(--text-dim); opacity: 0.4;
+    }
+
+    /* ---- Video Grid ---- */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .video-wrapper {
+      position: relative;
+      background: #000;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16/10;
+      border: 1px solid var(--border-card);
+      transition: border-color 0.3s;
+    }
+    .video-wrapper:hover { border-color: rgba(255,255,255,0.12); }
+    .video-wrapper video {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .video-label, .agent-badge, .video-muted {
+      position: absolute;
+      padding: 5px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 500;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .video-label {
+      bottom: 10px; left: 10px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+    }
+    .agent-badge {
+      top: 10px; left: 10px;
+      background: rgba(255,123,92,0.65);
+      color: #fff;
+    }
+    .video-muted {
+      top: 10px; right: 10px;
+      background: rgba(255,94,91,0.7);
+      color: #fff;
+    }
+
+    /* ---- Controls ---- */
+    .controls {
+      display: flex; justify-content: center; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .ctrl-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      width: 72px; height: 72px;
+      border: 1px solid var(--border-card); border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--text-secondary); cursor: pointer;
+      transition: all 0.3s var(--ease-out);
+      font-size: 11px; font-weight: 500; font-family: inherit;
+    }
+    .ctrl-btn:hover {
+      border-color: rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.04);
+      transform: translateY(-2px);
+    }
+    .ctrl-btn .icon { font-size: 22px; transition: transform 0.3s var(--ease-out); }
+    .ctrl-btn:hover .icon { transform: scale(1.1); }
+    .ctrl-btn.enabled {
+      border-color: rgba(255,123,92,0.3);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .ctrl-btn.disabled {
+      border-color: rgba(255,94,91,0.2);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* ---- Chat indicator ---- */
+    .chat-indicator {
+      text-align: center; padding: 14px 20px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      font-size: 13px; color: var(--text-secondary);
+      margin-bottom: 20px;
+      transition: all 0.4s var(--ease-out);
+    }
+    .chat-indicator .ai-speaking {
+      color: var(--accent); font-weight: 600;
+    }
+    .chat-indicator .ai-speaking::after {
+      content: '';
+      display: inline-block; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--accent);
+      margin-left: 8px; vertical-align: middle;
+      animation: breathe 1.5s infinite;
+    }
+    .chat-indicator .ai-disconnected {
+      color: var(--text-dim);
+    }
+
+    /* ---- Chat Box ---- */
+    .chat-box {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 20px; margin-bottom: 20px;
+      max-height: 320px; overflow-y: auto;
+      min-height: 100px;
+    }
+    .chat-box-title {
+      font-size: 13px; font-weight: 600;
+      color: var(--text-dim); margin-bottom: 14px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .chat-msg {
+      margin-bottom: 14px; display: flex; flex-direction: column;
+      max-width: 88%;
+      animation: fadeUp 0.35s var(--ease-out) both;
+    }
+    .chat-msg.user-msg { align-items: flex-end; margin-left: auto; }
+    .chat-msg.agent-msg { align-items: flex-start; margin-right: auto; }
+    .chat-msg .meta {
+      display: flex; gap: 8px; align-items: center;
+      margin-bottom: 5px; font-size: 11px; color: var(--text-dim);
+      font-weight: 500;
+    }
+    .chat-msg.user-msg .meta { flex-direction: row-reverse; }
+    .chat-msg .meta .role-name { font-weight: 600; }
+    .chat-msg.user-msg .meta .role-name { color: var(--accent); }
+    .chat-msg.agent-msg .meta .role-name { color: var(--success); }
+    .chat-msg .bubble {
+      padding: 10px 16px; border-radius: 18px;
+      font-size: 13.5px; line-height: 1.55;
+      word-break: break-word; letter-spacing: 0.01em;
+    }
+    .chat-msg.user-msg .bubble {
+      background: var(--accent-gradient);
+      color: #fff; border-bottom-right-radius: 6px;
+    }
+    .chat-msg.agent-msg .bubble {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-bottom-left-radius: 6px;
+    }
+
+    /* ---- Voice Selector ---- */
+    .voice-selector {
+      margin-top: 18px; display: flex; align-items: center;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .voice-selector > label {
+      color: var(--text-secondary); font-size: 13px; font-weight: 500;
+    }
+    .voice-filter {
+      display: flex; gap: 3px;
+    }
+    .filter-chip {
+      padding: 5px 12px; border: 1px solid var(--border-card);
+      border-radius: 20px; background: transparent;
+      color: var(--text-dim); font-size: 12px; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.25s var(--ease-out);
+    }
+    .filter-chip:hover {
+      border-color: rgba(255,255,255,0.18);
+      color: var(--text-secondary);
+    }
+    .filter-chip.active {
+      border-color: var(--accent); color: var(--accent);
+      background: var(--accent-soft);
+    }
+    select.voice-select {
+      padding: 8px 14px; border: 1px solid var(--border-card);
+      border-radius: var(--radius-sm); background: rgba(255,255,255,0.03);
+      color: var(--text-primary); font-size: 13px; font-family: inherit;
+      outline: none; cursor: pointer;
+      transition: all 0.25s var(--ease-out);
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2398968e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+    select.voice-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .inline-status {
+      font-size: 12px; font-weight: 500; color: var(--success);
+      transition: opacity 0.3s;
+    }
+
+    /* ---- Config Section ---- */
+    .config-section {
+      margin-top: 20px; padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .config-section:first-child {
+      margin-top: 18px; padding-top: 18px;
+    }
+    .section-label {
+      font-size: 12px; font-weight: 600; color: var(--text-dim);
+      margin-bottom: 14px; text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .config-row {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .config-row > label {
+      color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      white-space: nowrap; min-width: 140px;
+    }
+    /* Range slider */
+    input[type="range"] {
+      flex: 1; min-width: 120px; height: 6px;
+      -webkit-appearance: none; appearance: none;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent-gradient);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(255,123,92,0.35);
+      transition: all 0.2s var(--ease-out);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 4px 16px rgba(255,123,92,0.5);
+    }
+    .config-value {
+      font-size: 13px; font-weight: 500; color: var(--text-primary);
+      min-width: 52px; text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .config-hint {
+      font-size: 12px; color: var(--text-dim);
+      margin-left: 152px; margin-bottom: 8px;
+    }
+    .config-status {
+      font-size: 12px; font-weight: 500; color: var(--success);
+      margin-left: 6px; white-space: nowrap;
+    }
+    /* Toggle row: tighter layout for label + toggle (no slider) */
+    .toggle-row > label {
+      min-width: auto;
+    }
+    .toggle-row + .config-hint {
+      margin-left: 0;
+    }
+
+    /* ---- Log Box ---- */
+    .log-box {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      max-height: 140px; overflow-y: auto;
+      font-size: 12px; color: var(--text-dim);
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    .log-box .log-line {
+      padding: 2px 0; display: flex; gap: 8px;
+    }
+    .log-box .log-line::before {
+      content: '·'; color: var(--text-dim); opacity: 0.4;
+    }
+    .log-box .log-line.error { color: var(--danger); }
+    .log-box .log-line.error::before { color: var(--danger); }
+    .log-box .log-line.success { color: var(--success); }
+    .log-box .log-line.success::before { color: var(--success); }
+    .log-box .log-line.info { color: var(--accent); }
+    .log-box .log-line.info::before { color: var(--accent); }
+
+    /* ---- Utility ---- */
+    .hidden { display: none !important; }
+    .video-option {
+      margin-top: 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .video-option > label {
+      color: var(--text-secondary); font-size: 13px; font-weight: 400;
+      cursor: pointer;
+    }
+
+    /* ---- Scrollbar ---- */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.08); border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 600px) {
+      .container { padding: 20px 12px; }
+      .header h1 { font-size: 22px; }
+      .card { padding: 18px; border-radius: var(--radius-md); }
+      .form-row { flex-direction: column; }
+      .form-row .input { width: 100%; }
+      .form-row .btn { width: 100%; }
+      .config-row > label { min-width: 110px; font-size: 12px; }
+      .config-hint { margin-left: 122px; }
+      .controls { gap: 8px; }
+      .ctrl-btn { width: 64px; height: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">&#x1f399;</div>
+      <h1>MiMo Voice AI</h1>
+      <p class="subtitle">本地 LiveKit + MiMo-V2.5 系列模型 · 音视频智能对话</p>
+    </div>
+
+    <!-- Join Form -->
+    <div id="join-form" class="card">
+      <div class="card-header">&#x1f3e0; 加入房间</div>
+      <div class="form-row">
+        <input type="text" id="room-name" class="input" placeholder="房间名" value="demo-room">
+        <input type="text" id="user-name" class="input" placeholder="你的名字" value="User-01">
+        <button class="btn btn-primary" id="btn-join">加入房间</button>
+      </div>
+      <div class="video-option">
+        <label class="toggle-switch">
+          <input type="checkbox" id="enable-video">
+          <span class="toggle-slider"></span>
+        </label>
+        <label for="enable-video">开启摄像头（默认仅语音通话）</label>
+      </div>
+
+      <!-- Voice selector -->
+      <div class="voice-selector">
+        <label>AI 音色</label>
+        <div class="voice-filter">
+          <button class="filter-chip active" data-lang="all" id="filter-all">全部</button>
+          <button class="filter-chip" data-lang="中文" id="filter-zh">中文</button>
+          <button class="filter-chip" data-lang="英文" id="filter-en">英文</button>
+        </div>
+        <div class="voice-filter">
+          <button class="filter-chip active" data-gender="all" id="filter-g-all">全部</button>
+          <button class="filter-chip" data-gender="女性" id="filter-g-f">女</button>
+          <button class="filter-chip" data-gender="男性" id="filter-g-m">男</button>
+        </div>
+        <select id="voice-select" class="voice-select">
+          <option value="">加载中...</option>
+        </select>
+        <span class="inline-status" id="voice-status"></span>
+      </div>
+
+      <!-- VAD config -->
+      <div class="config-section">
+        <div class="section-label">&#x2699; VAD 语音检测（修改后自动重启 AI）</div>
+        <div class="config-row">
+          <label for="vad-min-silence">静音检测时长</label>
+          <input type="range" id="vad-min-silence" min="0.1" max="2.0" step="0.05" value="0.25">
+          <span class="config-value" id="vad-min-silence-val">0.25s</span>
+          <span class="config-status" id="vad-status"></span>
+        </div>
+        <div class="config-hint">越小，说完话后越快触发 AI 响应</div>
+        <div class="config-row">
+          <label for="vad-min-speech">最短有效语音</label>
+          <input type="range" id="vad-min-speech" min="0.05" max="2.0" step="0.05" value="0.30">
+          <span class="config-value" id="vad-min-speech-val">0.30s</span>
+        </div>
+        <div class="config-hint">过滤"嗯""啊"等短促噪音</div>
+      </div>
+
+      <!-- LLM config -->
+      <div class="config-section">
+        <div class="section-label">&#x1f9e0; LLM 思考模式（修改后自动重启 AI）</div>
+        <div class="config-row toggle-row">
+          <label for="llm-thinking">启用思维链</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="llm-thinking">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="config-status" id="llm-status"></span>
+        </div>
+        <div class="config-hint">关闭可加快响应速度，开启能处理更复杂的问题</div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div id="status-bar" class="status-bar hidden">
+      <div class="status-dot disconnected" id="status-dot"></div>
+      <span id="status-text">未连接</span>
+      <span class="status-sep">|</span>
+      <span>房间 <strong id="room-display">-</strong></span>
+      <span class="status-sep">|</span>
+      <span>用户 <strong id="user-display">-</strong></span>
+    </div>
+
+    <!-- Video Grid -->
+    <div id="video-grid" class="video-grid hidden">
+      <div class="video-wrapper hidden" id="local-video-wrapper">
+        <video id="local-video" autoplay muted playsinline></video>
+        <div class="video-label">你</div>
+        <div class="video-muted hidden" id="local-video-muted">静音</div>
+      </div>
+      <div class="video-wrapper hidden" id="remote-video-wrapper">
+        <video id="remote-video" autoplay playsinline></video>
+        <div class="video-label">AI 助手</div>
+        <div class="agent-badge">AI</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div id="controls" class="controls hidden">
+      <button class="ctrl-btn enabled" id="btn-mic">
+        <span class="icon">&#x1f3a4;</span>
+        <span id="btn-mic-label">麦克风</span>
+      </button>
+      <button class="ctrl-btn disabled" id="btn-video">
+        <span class="icon">&#x1f4f9;</span>
+        <span id="btn-video-label">摄像头</span>
+      </button>
+      <button class="btn btn-danger" id="btn-leave" style="margin-left:12px;">离开房间</button>
+    </div>
+
+    <!-- Chat indicator -->
+    <div id="chat-indicator" class="chat-indicator hidden">
+      等待 AI 助手连接中...
+    </div>
+
+    <!-- Chat Box -->
+    <div id="chat-box" class="chat-box hidden">
+      <div class="chat-box-title">实时对话</div>
+      <div id="chat-messages"></div>
+    </div>
+
+    <!-- Logs -->
+    <div id="log-box" class="log-box">
+      <div class="log-line info">正在加载 LiveKit SDK...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    // ============================================================
+    // MiMo Voice AI — Application Logic (unchanged)
+    // ============================================================
+    const $ = (id) => document.getElementById(id);
+
+    // State
+    let room = null;
+    let localAudioTrack = null;
+    let localVideoTrack = null;
+    let audioEnabled = true;
+    let videoEnabled = false;
+    let currentRoom = '';
+    let currentUser = '';
+
+    function getChatKey() {
+      return 'mimo_chat_' + currentRoom + '_' + currentUser;
+    }
+
+    function loadChatMessages() {
+      $('chat-messages').innerHTML = '';
+      try {
+        var raw = localStorage.getItem(getChatKey());
+        if (raw) {
+          var msgs = JSON.parse(raw);
+          msgs.forEach(function(m) {
+            renderChatMessage(m.role, m.name, m.text, m.time);
+          });
+        }
+      } catch(e) {}
+    }
+
+    function saveChatMessages() {
+      var msgs = [];
+      $('chat-messages').querySelectorAll('.chat-msg').forEach(function(el) {
+        var meta = el.querySelector('.meta');
+        if (!meta) return;
+        msgs.push({
+          role: el.classList.contains('user-msg') ? 'user' : 'agent',
+          name: (meta.querySelector('.role-name') || {}).textContent || '',
+          text: (el.querySelector('.bubble') || {}).textContent || '',
+          time: (meta.querySelector('.time') || {}).textContent || ''
+        });
+      });
+      try {
+        localStorage.setItem(getChatKey(), JSON.stringify(msgs));
+      } catch(e) {}
+    }
+
+    function renderChatMessage(role, name, text, time) {
+      var container = $('chat-messages');
+      var div = document.createElement('div');
+      div.className = 'chat-msg ' + (role === 'user' ? 'user-msg' : 'agent-msg');
+      div.innerHTML = '<div class="meta">' +
+        '<span class="role-name">' + name + '</span>' +
+        '<span class="time">' + (time || '') + '</span>' +
+        '</div>' +
+        '<div class="bubble">' + text + '</div>';
+      container.appendChild(div);
+      var box = $('chat-box');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addChatMessage(role, name, text) {
+      var now = new Date();
+      var beijing = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+      var time = beijing.getUTCHours().toString().padStart(2,'0') + ':' +
+                 beijing.getUTCMinutes().toString().padStart(2,'0') + ':' +
+                 beijing.getUTCSeconds().toString().padStart(2,'0');
+      renderChatMessage(role, name, text, time);
+      saveChatMessages();
+    }
+
+    function log(msg, type) {
+      type = type || 'info';
+      const box = $('log-box');
+      const line = document.createElement('div');
+      line.className = 'log-line ' + type;
+      var now = new Date();
+      var bj = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+      var time = bj.getUTCHours().toString().padStart(2,'0') + ':' +
+                 bj.getUTCMinutes().toString().padStart(2,'0') + ':' +
+                 bj.getUTCSeconds().toString().padStart(2,'0');
+      line.textContent = time + ' ' + msg;
+      box.insertBefore(line, box.firstChild);
+      if (box.children.length > 50) box.removeChild(box.lastChild);
+    }
+
+    function setStatus(state) {
+      const dot = $('status-dot');
+      const text = $('status-text');
+      dot.className = 'status-dot';
+      if (state === 'connected') { dot.classList.add('connected'); text.textContent = '已连接'; }
+      else if (state === 'connecting') { dot.classList.add('connecting'); text.textContent = '连接中...'; }
+      else { dot.classList.add('disconnected'); text.textContent = '未连接'; }
+    }
+
+    function updateMicUI() {
+      const btn = $('btn-mic');
+      if (audioEnabled) {
+        btn.className = 'ctrl-btn enabled';
+        $('btn-mic-label').textContent = '麦克风';
+        $('local-video-muted').classList.add('hidden');
+      } else {
+        btn.className = 'ctrl-btn disabled';
+        $('btn-mic-label').textContent = '已静音';
+        $('local-video-muted').classList.remove('hidden');
+      }
+    }
+
+    function updateVideoUI() {
+      const btn = $('btn-video');
+      if (videoEnabled) {
+        btn.className = 'ctrl-btn enabled';
+        $('btn-video-label').textContent = '摄像头';
+      } else {
+        btn.className = 'ctrl-btn disabled';
+        $('btn-video-label').textContent = '已关闭';
+      }
+    }
+
+    // ---- Join ----
+    async function joinRoom() {
+      const roomName = $('room-name').value.trim() || 'demo-room';
+      const userName = $('user-name').value.trim() || 'User-' + Date.now();
+      videoEnabled = $('enable-video').checked;
+
+      log('正在获取 Token...');
+      let data;
+      try {
+        const resp = await fetch('/api/token?room=' + encodeURIComponent(roomName) + '&user=' + encodeURIComponent(userName));
+        data = await resp.json();
+        log('Token 获取成功, 房间: ' + data.room, 'success');
+      } catch (e) {
+        log('Token 获取失败: ' + e.message, 'error');
+        return;
+      }
+
+      room = new livekitClient.Room({ adaptiveStream: true, dynacast: true });
+
+      room.on(livekitClient.RoomEvent.ConnectionStateChanged, function(state) {
+        log('连接状态: ' + state);
+        if (state === 'connected') {
+          setStatus('connected');
+          $('join-form').classList.add('hidden');
+          $('status-bar').classList.remove('hidden');
+          $('video-grid').classList.remove('hidden');
+          $('controls').classList.remove('hidden');
+          $('chat-indicator').classList.remove('hidden');
+          $('chat-box').classList.remove('hidden');
+          $('room-display').textContent = data.room;
+          $('user-display').textContent = data.user;
+          currentRoom = data.room;
+          currentUser = data.user;
+          loadChatMessages();
+          $('btn-video').style.display = '';
+          if (videoEnabled) { $('local-video-wrapper').classList.remove('hidden'); }
+          else { $('local-video-wrapper').classList.add('hidden'); }
+          log('已加入房间: ' + data.room, 'success');
+        } else if (state === 'disconnected') {
+          setStatus('disconnected');
+        } else {
+          setStatus('connecting');
+        }
+      });
+
+      room.on(livekitClient.RoomEvent.ParticipantConnected, function(participant) {
+        log('参与者加入: ' + participant.identity, 'info');
+        $('chat-indicator').innerHTML = '<span class="ai-speaking">AI 助手已连接</span>';
+        // Only show video wrapper when an actual video track is received,
+        // not when any participant (e.g. audio-only agent) connects.
+      });
+
+      room.on(livekitClient.RoomEvent.ParticipantDisconnected, function(participant) {
+        log('参与者离开: ' + participant.identity, 'info');
+        $('chat-indicator').innerHTML = '<span class="ai-disconnected">AI 助手已断开</span>';
+        $('remote-video-wrapper').classList.add('hidden');
+      });
+
+      room.on(livekitClient.RoomEvent.TrackSubscribed, function(track, publication, participant) {
+        log('收到轨道: ' + track.kind + ' from ' + participant.identity);
+        if (track.kind === 'video') {
+          const el = track.attach();
+          el.autoplay = true;
+          el.playsInline = true;
+          const wrapper = $('remote-video-wrapper');
+          const old = wrapper.querySelector('video');
+          if (old) old.remove();
+          wrapper.insertBefore(el, wrapper.firstChild);
+          wrapper.classList.remove('hidden');
+        } else if (track.kind === 'audio') {
+          const audioEl = track.attach();
+          if (audioEl) {
+            audioEl.autoplay = true;
+            audioEl.setAttribute('autoplay', '');
+            audioEl.play().catch(function(e) {
+              log('音频播放需要用户交互，请点击页面任意位置', 'error');
+            });
+          }
+          log('音频轨道已播放', 'success');
+        }
+      });
+
+      room.on(livekitClient.RoomEvent.TrackUnsubscribed, function(track) {
+        track.detach();
+      });
+
+      room.on(livekitClient.RoomEvent.DataReceived, function(payload, participant) {
+        console.log('[DataReceived] raw bytes:', payload.byteLength, 'from:', participant ? participant.identity : 'unknown');
+        try {
+          var decoded = new TextDecoder().decode(payload);
+          console.log('[DataReceived] decoded:', decoded);
+          var msg = JSON.parse(decoded);
+          console.log('[DataReceived] msg:', msg);
+          if (msg.type === 'user_speech' && msg.text) {
+            addChatMessage('user', '我', msg.text);
+          } else if (msg.type === 'agent_speech' && msg.text) {
+            addChatMessage('agent', 'AI', msg.text);
+          }
+        } catch (e) { console.log('[DataReceived] error:', e.message); }
+      });
+
+      try {
+        await room.connect(data.url, data.token);
+        log('已连接 LiveKit: ' + data.url, 'success');
+      } catch (e) {
+        log('连接失败: ' + e.message, 'error');
+        setStatus('disconnected');
+        return;
+      }
+
+      room.remoteParticipants.forEach(function(participant) {
+        log('已有参与者: ' + participant.identity, 'info');
+        $('chat-indicator').innerHTML = '<span class="ai-speaking">AI 助手已连接</span>';
+        participant.trackPublications.forEach(function(pub) {
+          if (pub.track && pub.isSubscribed) {
+            log('已有轨道: ' + pub.kind + ' from ' + participant.identity);
+          }
+        });
+      });
+
+      try {
+        localAudioTrack = await livekitClient.createLocalAudioTrack();
+        await room.localParticipant.publishTrack(localAudioTrack);
+        log('麦克风已发布', 'success');
+        audioEnabled = true;
+        updateMicUI();
+      } catch (e) {
+        log('麦克风错误: ' + e.message, 'error');
+      }
+
+      if (videoEnabled) {
+        try {
+          localVideoTrack = await livekitClient.createLocalVideoTrack();
+          await room.localParticipant.publishTrack(localVideoTrack);
+          localVideoTrack.attach($('local-video'));
+          log('摄像头已发布', 'success');
+          updateVideoUI();
+        } catch (e) {
+          log('摄像头错误: ' + e.message, 'error');
+          videoEnabled = false;
+          $('local-video-wrapper').classList.add('hidden');
+        }
+      }
+      updateVideoUI();
+    }
+
+    // ---- Leave ----
+    function leaveRoom() {
+      if (room) { room.disconnect(); room = null; }
+      localAudioTrack = null;
+      localVideoTrack = null;
+      audioEnabled = true;
+      videoEnabled = false;
+      $('join-form').classList.remove('hidden');
+      $('status-bar').classList.add('hidden');
+      $('video-grid').classList.add('hidden');
+      $('controls').classList.add('hidden');
+      $('chat-indicator').classList.add('hidden');
+      $('chat-box').classList.add('hidden');
+      $('remote-video-wrapper').classList.add('hidden');
+      $('btn-video').style.display = '';
+      $('btn-video').className = 'ctrl-btn disabled';
+      $('btn-video-label').textContent = '摄像头';
+      $('local-video-wrapper').classList.add('hidden');
+      $('enable-video').checked = false;
+      $('chat-messages').innerHTML = '';
+      currentRoom = '';
+      currentUser = '';
+      setStatus('disconnected');
+      log('已离开房间');
+    }
+
+    // ---- Toggle mic ----
+    function toggleMic() {
+      if (!localAudioTrack) return;
+      audioEnabled = !audioEnabled;
+      localAudioTrack.mute(!audioEnabled);
+      updateMicUI();
+      log(audioEnabled ? '麦克风已开启' : '麦克风已静音');
+    }
+
+    // ---- Toggle video ----
+    async function toggleVideo() {
+      if (!room) return;
+
+      if (!localVideoTrack) {
+        try {
+          videoEnabled = true;
+          $('btn-video').className = 'ctrl-btn enabled';
+          $('btn-video-label').textContent = '正在开启...';
+          log('正在开启摄像头...');
+
+          localVideoTrack = await livekitClient.createLocalVideoTrack();
+          await room.localParticipant.publishTrack(localVideoTrack);
+          localVideoTrack.attach($('local-video'));
+          $('local-video-wrapper').classList.remove('hidden');
+
+          updateVideoUI();
+          log('摄像头已开启', 'success');
+        } catch (e) {
+          videoEnabled = false;
+          localVideoTrack = null;
+          $('btn-video').className = 'ctrl-btn disabled';
+          $('btn-video-label').textContent = '摄像头';
+          $('local-video-wrapper').classList.add('hidden');
+          log('摄像头开启失败: ' + e.message, 'error');
+        }
+        return;
+      }
+
+      videoEnabled = !videoEnabled;
+      if (videoEnabled) {
+        localVideoTrack.unmute();
+        $('local-video-wrapper').classList.remove('hidden');
+      } else {
+        localVideoTrack.mute();
+        $('local-video-wrapper').classList.add('hidden');
+      }
+      updateVideoUI();
+      log(videoEnabled ? '摄像头已开启' : '摄像头已关闭');
+    }
+
+    // ---- Voice selector ----
+    let voiceList = [];
+    let currentVoice = '';
+    let langFilter = 'all';
+    let genderFilter = 'all';
+
+    async function loadVoices() {
+      try {
+        const resp = await fetch('/api/voices');
+        const data = await resp.json();
+        voiceList = data.voices;
+        currentVoice = data.current_voice;
+        renderVoiceOptions();
+        log('音色列表已加载, 当前: ' + currentVoice, 'info');
+      } catch (e) {
+        log('加载音色列表失败: ' + e.message, 'error');
+      }
+    }
+
+    function renderVoiceOptions() {
+      const sel = $('voice-select');
+      sel.innerHTML = '';
+      voiceList.forEach(function(v) {
+        if (langFilter !== 'all' && v.language !== langFilter) return;
+        if (genderFilter !== 'all' && v.gender !== genderFilter) return;
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = v.label;
+        if (v.id === currentVoice) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function changeVoice(voice) {
+      if (voice === currentVoice) return;
+      try {
+        $('voice-status').textContent = '切换中...';
+        const resp = await fetch('/api/voice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voice: voice }),
+        });
+        const data = await resp.json();
+        if (data.voice) {
+          currentVoice = data.voice;
+          $('voice-status').textContent = '已切换';
+          log('音色已切换为: ' + currentVoice, 'success');
+          setTimeout(function() { $('voice-status').textContent = ''; }, 2000);
+        }
+      } catch (e) {
+        $('voice-status').textContent = '失败';
+        log('音色切换失败: ' + e.message, 'error');
+      }
+    }
+
+    function setLangFilter(lang) {
+      langFilter = lang;
+      ['all', '中文', '英文'].forEach(function(l) {
+        var btn = document.getElementById(l === 'all' ? 'filter-all' : (l === '中文' ? 'filter-zh' : 'filter-en'));
+        if (btn) btn.className = (l === lang) ? 'filter-chip active' : 'filter-chip';
+      });
+      renderVoiceOptions();
+    }
+
+    function setGenderFilter(gen) {
+      genderFilter = gen;
+      ['all', '女性', '男性'].forEach(function(g) {
+        var btn = document.getElementById(g === 'all' ? 'filter-g-all' : (g === '女性' ? 'filter-g-f' : 'filter-g-m'));
+        if (btn) btn.className = (g === gen) ? 'filter-chip active' : 'filter-chip';
+      });
+      renderVoiceOptions();
+    }
+
+    // ---- VAD config ----
+    let currentVad = { min_silence_duration: 0.25, min_speech_duration: 0.30 };
+
+    async function loadVadConfig() {
+      try {
+        const resp = await fetch('/api/vad');
+        const data = await resp.json();
+        currentVad = data;
+        applyVadToUI();
+        log('VAD 配置已加载', 'info');
+      } catch (e) {
+        log('加载 VAD 配置失败: ' + e.message, 'error');
+      }
+    }
+
+    function applyVadToUI() {
+      $('vad-min-silence').value = currentVad.min_silence_duration;
+      $('vad-min-silence-val').textContent = currentVad.min_silence_duration.toFixed(2) + 's';
+      $('vad-min-speech').value = currentVad.min_speech_duration;
+      $('vad-min-speech-val').textContent = currentVad.min_speech_duration.toFixed(2) + 's';
+    }
+
+    async function saveVadConfig() {
+      try {
+        $('vad-status').textContent = '保存中...';
+        const resp = await fetch('/api/vad', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentVad),
+        });
+        const data = await resp.json();
+        if (data.vad) {
+          currentVad = data.vad;
+          applyVadToUI();
+          $('vad-status').textContent = '已保存';
+          log('VAD 配置已更新, agent_restarted=' + data.agent_restarted, 'success');
+          setTimeout(function() { $('vad-status').textContent = ''; }, 3000);
+        }
+      } catch (e) {
+        $('vad-status').textContent = '失败';
+        log('保存 VAD 配置失败: ' + e.message, 'error');
+      }
+    }
+
+    $('vad-min-silence').addEventListener('change', function() {
+      var val = parseFloat(this.value);
+      currentVad.min_silence_duration = val;
+      $('vad-min-silence-val').textContent = val.toFixed(2) + 's';
+      saveVadConfig();
+    });
+    $('vad-min-silence').addEventListener('input', function() {
+      $('vad-min-silence-val').textContent = parseFloat(this.value).toFixed(2) + 's';
+    });
+    $('vad-min-speech').addEventListener('change', function() {
+      var val = parseFloat(this.value);
+      currentVad.min_speech_duration = val;
+      $('vad-min-speech-val').textContent = val.toFixed(2) + 's';
+      saveVadConfig();
+    });
+    $('vad-min-speech').addEventListener('input', function() {
+      $('vad-min-speech-val').textContent = parseFloat(this.value).toFixed(2) + 's';
+    });
+
+    loadVadConfig();
+
+    // ---- LLM config ----
+    async function loadLlmConfig() {
+      try {
+        const resp = await fetch('/api/llm');
+        const data = await resp.json();
+        $('llm-thinking').checked = data.thinking_enabled;
+        log('LLM 配置已加载, thinking=' + (data.thinking_enabled ? 'enabled' : 'disabled'), 'info');
+      } catch (e) {
+        log('加载 LLM 配置失败: ' + e.message, 'error');
+      }
+    }
+
+    async function saveLlmConfig(enabled) {
+      try {
+        $('llm-status').textContent = '保存中...';
+        const resp = await fetch('/api/llm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ thinking_enabled: enabled }),
+        });
+        const data = await resp.json();
+        if (data.llm) {
+          $('llm-thinking').checked = data.llm.thinking_enabled;
+          $('llm-status').textContent = '已保存';
+          log('LLM 配置已更新, thinking=' + (data.llm.thinking_enabled ? 'enabled' : 'disabled')
+            + ', agent_restarted=' + data.agent_restarted, 'success');
+          setTimeout(function() { $('llm-status').textContent = ''; }, 3000);
+        }
+      } catch (e) {
+        $('llm-status').textContent = '失败';
+        log('保存 LLM 配置失败: ' + e.message, 'error');
+      }
+    }
+
+    $('llm-thinking').addEventListener('change', function() {
+      saveLlmConfig(this.checked);
+    });
+
+    loadLlmConfig();
+
+    // Bind voice selector events
+    $('voice-select').addEventListener('change', function() {
+      changeVoice(this.value);
+    });
+    $('filter-all').addEventListener('click', function() { setLangFilter('all'); });
+    $('filter-zh').addEventListener('click', function() { setLangFilter('中文'); });
+    $('filter-en').addEventListener('click', function() { setLangFilter('英文'); });
+    $('filter-g-all').addEventListener('click', function() { setGenderFilter('all'); });
+    $('filter-g-f').addEventListener('click', function() { setGenderFilter('女性'); });
+    $('filter-g-m').addEventListener('click', function() { setGenderFilter('男性'); });
+
+    loadVoices();
+
+    // ---- Init ----
+    log('正在加载 LiveKit SDK (CDN)...');
+
+    let livekitClient;
+    try {
+      livekitClient = await import('https://cdn.jsdelivr.net/npm/livekit-client@2.19.1/dist/livekit-client.esm.mjs');
+      log('LiveKit SDK 加载成功', 'success');
+    } catch (e) {
+      log('LiveKit SDK 加载失败: ' + e.message + '。请检查网络连接。', 'error');
+      $('log-box').insertAdjacentHTML('afterbegin',
+        '<div class="log-line error">请刷新页面重试，或检查是否能访问 cdn.jsdelivr.net</div>');
+      throw e;
+    }
+
+    $('btn-join').addEventListener('click', joinRoom);
+    $('btn-leave').addEventListener('click', leaveRoom);
+    $('btn-mic').addEventListener('click', toggleMic);
+    $('btn-video').addEventListener('click', toggleVideo);
+
+    log('Demo 已就绪，填写信息后点击"加入"', 'success');
+  </script>
+</body>
+</html>

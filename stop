@@ -1,0 +1,89 @@
+#!/bin/bash
+# stop — 停止所有本地服务（Voice Agent、Token Server、LiveKit Server、Redis）
+set -e
+
+cd "$(dirname "$0")"
+
+PID_DIR="/tmp/mimo_pids"
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[0;33m'
+NC='\033[0m'
+
+ok()   { echo -e "  ${GREEN}✔${NC} $1"; }
+fail() { echo -e "  ${RED}✘${NC} $1"; }
+info() { echo -e "  ${YELLOW}●${NC} $1"; }
+
+# 通过 PID 文件 + 进程名扫描 双重保障停止服务
+kill_by_pidfile() {
+    local name="$1"
+    local pidfile="$PID_DIR/$2"
+    local pattern="$3"
+
+    info "停止 $name..."
+
+    # 方式1: PID 文件
+    if [ -f "$pidfile" ]; then
+        local pid
+        pid=$(cat "$pidfile")
+        if kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" 2>/dev/null
+            # 等待最多 3 秒
+            for i in $(seq 1 30); do
+                kill -0 "$pid" 2>/dev/null || break
+                sleep 0.1
+            done
+            # 还没死就强杀
+            if kill -0 "$pid" 2>/dev/null; then
+                kill -9 "$pid" 2>/dev/null
+                sleep 0.5
+            fi
+        fi
+        rm -f "$pidfile"
+    fi
+
+    # 方式2: 扫描进程（兜底）
+    if [ -n "$pattern" ]; then
+        local pids
+        pids=$(pgrep -f "$pattern" 2>/dev/null || true)
+        if [ -n "$pids" ]; then
+            echo "$pids" | xargs kill 2>/dev/null || true
+            sleep 1
+            pids=$(pgrep -f "$pattern" 2>/dev/null || true)
+            if [ -n "$pids" ]; then
+                echo "$pids" | xargs kill -9 2>/dev/null || true
+                sleep 0.5
+            fi
+        fi
+    fi
+
+    # 验证
+    if [ -n "$pattern" ] && pgrep -f "$pattern" > /dev/null 2>&1; then
+        fail "$name 未能停止"
+    else
+        ok "$name 已停止"
+    fi
+}
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  LiveKit + MiMo 本地服务停止"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+# 按依赖顺序逆序停止: Agent → Token Server → LiveKit → Redis
+kill_by_pidfile "Voice Agent"    "agent.pid"         "python.*src\.agent"
+kill_by_pidfile "Agent Wrapper"  "agent.pid"         "run_agent\.sh"
+kill_by_pidfile "Token Server"   "token_server.pid"  "token_server\.py"
+kill_by_pidfile "LiveKit Server" "livekit.pid"       "livekit-server"
+kill_by_pidfile "Redis"          "redis.pid"         "redis-server"
+
+# 清理临时文件
+rm -f /tmp/mimo_agent.pid /tmp/run_agent_wrapper.pid 2>/dev/null
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  所有服务已停止 ✓"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
